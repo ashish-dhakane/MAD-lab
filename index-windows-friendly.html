@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD Practical Code Library</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--tx:#1f2340;--mu:#6b7090;--bd:#e3e5f3;--pr:#4f46e5;--pu:#7c3aed;--sh:0 2px 10px rgba(79,70,229,.08);--code:#0f172a}
+[data-theme=dark]{--bg:#12132a;--card:#1c1e3a;--tx:#e8e9ff;--mu:#9a9dc4;--bd:#2d3058;--sh:0 2px 10px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:linear-gradient(135deg,var(--pr),var(--pu));color:#fff;padding:28px 16px 64px}
+.wrap{max-width:1000px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.9}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pr);color:var(--pr)}
+.btn.p{background:var(--pr);border-color:var(--pr);color:#fff}.btn.p:hover{background:var(--pu);color:#fff}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.panel{background:var(--card);border-radius:16px;box-shadow:var(--sh);border:1px solid var(--bd)}
+.search{margin:-36px auto 16px;padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search input{flex:1;min-width:180px;padding:11px 14px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:var(--bg);color:var(--tx)}
+.search input:focus{outline:2px solid var(--pr)}
+.stat{color:var(--mu);font-size:14px}.stat b{color:var(--pr)}
+.bar{height:6px;background:var(--bd);border-radius:6px;flex-basis:100%;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pr),var(--pu));width:0;transition:width .3s}
+.row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:14px 16px;border-top:1px solid var(--bd)}
+.row.h{border-top:0;font-weight:700;color:var(--mu);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.q{display:flex;gap:12px;align-items:flex-start}.q input{width:18px;height:18px;margin-top:3px;accent-color:var(--pr);flex:none}
+.q b{color:var(--pr)}.q span{display:block;color:var(--mu);font-size:14px}.row.ok .q b{text-decoration:line-through;opacity:.6}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+mark{background:#fde68a;color:#000;border-radius:3px}
+.modal{position:fixed;inset:0;background:rgba(10,10,30,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.on{display:flex}
+.box{width:100%;max-width:900px;max-height:92vh;display:flex;flex-direction:column;background:var(--card);border-radius:16px;overflow:hidden}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:10px}.mh h2{margin:0;font-size:17px}.mh small{color:var(--mu)}
+.mb{overflow:auto;padding:16px 18px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.info div{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px}.info b{display:block;margin-bottom:4px}.info ol,.info ul{margin:0;padding-left:18px}
+.fn{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#1e293b;color:#cbd5e1;padding:8px 12px;border-radius:10px 10px 0 0;font:600 13px ui-monospace,Consolas,monospace}
+.fn .btn{padding:4px 10px;font-size:12px}
+pre{margin:0;background:var(--code);color:#e2e8f0;padding:14px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace;max-height:50vh;tab-size:2}
+.k{color:#c4b5fd}.s{color:#86efac}.c{color:#64748b;font-style:italic}.t{color:#7dd3fc}.n{color:#fbbf24}
+.mf{padding:12px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#16a34a;color:#fff;padding:10px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-weight:600}#toast.on{opacity:1;transform:translate(-50%,0)}
+#up{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;display:none;padding:0;box-shadow:var(--sh)}
+footer{text-align:center;color:var(--mu);padding:24px;font-size:13px}
+@media(max-width:640px){.row{grid-template-columns:1fr 1fr 1fr}.row .q{grid-column:1/-1}.row.h{display:none}.info{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div><h1>MAD Practical Code Library</h1><p>React Native Practical Programs</p></div>
+<div class="hbtns"><button class="btn" id="theme">🌙 Dark mode</button><button class="btn" id="all">⬇ Download all (ZIP)</button></div>
+</div></header>
+<main class="wrap">
+<div class="panel search">
+<input id="q" type="search" placeholder="Search by question number, title, or keyword (e.g. 7, FlatList, Camera)" autocomplete="off">
+<button class="btn" id="clr">✕ Clear</button>
+<span class="stat">Total practicals: <b>18</b> · Showing <b id="shown">18</b> · Completed <b id="dn">0</b></span>
+<div class="bar"><i id="prog"></i></div>
+</div>
+<div class="panel" id="list"></div>
+</main>
+<footer>Built for MAD practical exams · Expo SDK 52 · All downloads are generated in your browser</footer>
+<button class="btn p" id="up" title="Back to top">↑</button>
+<div class="modal" id="m"><div class="box">
+<div class="mh"><div><h2 id="mt"></h2><small id="ms"></small></div><button class="btn" id="mx">✕</button></div>
+<div class="mb">
+<div class="info"><div><b>Requirements</b><ul id="req"></ul></div><div><b>How to run</b><ol id="run"></ol></div></div>
+<div class="fn"><span id="fname"></span><span><button class="btn" id="mcopy">Copy Code</button> <button class="btn" id="mdl">Download Code (.txt)</button></span></div>
+<pre><code id="code"></code></pre>
+</div>
+<div class="mf"><button class="btn p" id="mzip">⬇ Download ZIP</button><button class="btn" id="mfile">Download package.json</button><button class="btn" id="mcopyall">Copy all code</button></div>
+</div></div>
+<div id="toast"></div>
+<script>
+const DEPS={nav:{"@react-navigation/native":"^6.1.18","react-native-screens":"~4.4.0","react-native-safe-area-context":"4.12.0"},tabs:{"@react-navigation/bottom-tabs":"^6.6.1"},stack:{"@react-navigation/native-stack":"^6.11.0"},store:{"@react-native-async-storage/async-storage":"1.23.1"},cam:{"expo-camera":"~16.0.18"}};
+const IMP="import React, { useState, useEffect } from 'react';\n";
+const P=[
+{n:1,t:"To develop a Student Profile screen using React Native components such as View, Text, and Image.",k:"view text image profile layout stylesheet",d:[],c:`import React from 'react';
+import { View, Text, Image, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    <View style={s.container}>
+      <View style={s.card}>
+        <Image style={s.photo} source={{ uri: 'https://i.pravatar.cc/200?img=12' }} />
+        <Text style={s.name}>Aarav Sharma</Text>
+        <Text style={s.info}>Roll No: 21</Text>
+        <Text style={s.info}>Course: Mobile Application Development</Text>
+        <Text style={s.info}>Email: aarav@example.com</Text>
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#eef2ff', justifyContent: 'center', padding: 20 },
+  card: { backgroundColor: '#fff', borderRadius: 16, padding: 24, alignItems: 'center', elevation: 4 },
+  photo: { width: 110, height: 110, borderRadius: 55, marginBottom: 14 },
+  name: { fontSize: 22, fontWeight: 'bold', color: '#4338ca', marginBottom: 8 },
+  info: { fontSize: 16, color: '#374151', marginVertical: 2 },
+});
+`},
+{n:2,t:"To create a reusable React Native component and pass student information using props.",k:"component props reusable",d:[],c:`import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+
+function StudentCard({ name, roll, course }) {
+  return (
+    <View style={s.card}>
+      <Text style={s.name}>{name}</Text>
+      <Text>Roll No: {roll}</Text>
+      <Text>Course: {course}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Students</Text>
+      <StudentCard name="Aarav Sharma" roll={21} course="MAD" />
+      <StudentCard name="Isha Patil" roll={22} course="Web Technology" />
+      <StudentCard name="Rohan Mehta" roll={23} course="Data Structures" />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#f5f3ff' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 12, color: '#4338ca' },
+  card: { backgroundColor: '#fff', padding: 16, borderRadius: 12, marginBottom: 12, elevation: 3 },
+  name: { fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
+});
+`},
+{n:3,t:"To implement state management using useState to display and update a student's attendance count.",k:"usestate state attendance counter hooks",d:[],c:`import React, { useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [attendance, setAttendance] = useState(0);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Student Attendance</Text>
+      <Text style={s.count}>{attendance}</Text>
+      <View style={s.row}>
+        <Button title="Present (+1)" onPress={() => setAttendance(attendance + 1)} />
+        <Button title="Undo (-1)" color="#dc2626" onPress={() => setAttendance(Math.max(0, attendance - 1))} />
+        <Button title="Reset" color="#6b7280" onPress={() => setAttendance(0)} />
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#eef2ff' },
+  title: { fontSize: 22, fontWeight: 'bold', color: '#4338ca' },
+  count: { fontSize: 72, fontWeight: 'bold', marginVertical: 20 },
+  row: { flexDirection: 'row', gap: 10 },
+});
+`},
+{n:4,t:"To create a simple interactive application using TextInput, buttons, and state to accept and display user input.",k:"textinput input button state form",d:[],c:`import React, { useState } from 'react';
+import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Enter Your Name</Text>
+      <TextInput style={s.input} placeholder="Type here..." value={name} onChangeText={setName} />
+      <View style={s.row}>
+        <Button title="Submit" onPress={() => setMessage(name.trim() ? 'Hello, ' + name.trim() + '!' : 'Please enter a name')} />
+        <Button title="Clear" color="#6b7280" onPress={() => { setName(''); setMessage(''); }} />
+      </View>
+      <Text style={s.message}>{message}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#f5f3ff' },
+  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 12, color: '#4338ca' },
+  input: { borderWidth: 1, borderColor: '#a5b4fc', backgroundColor: '#fff', borderRadius: 8, padding: 12, marginBottom: 12 },
+  row: { flexDirection: 'row', gap: 10 },
+  message: { fontSize: 20, marginTop: 24, fontWeight: '600' },
+});
+`},
+{n:5,t:"To develop a dynamic course list using ScrollView and JavaScript array methods.",k:"scrollview array map filter list courses",d:[],c:`import React from 'react';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
+
+const courses = [
+  { id: 1, name: 'Mobile Application Development', credits: 4 },
+  { id: 2, name: 'Web Technology', credits: 3 },
+  { id: 3, name: 'Data Structures', credits: 4 },
+  { id: 4, name: 'Database Management', credits: 3 },
+  { id: 5, name: 'Operating Systems', credits: 4 },
+  { id: 6, name: 'Computer Networks', credits: 3 },
+  { id: 7, name: 'Software Engineering', credits: 2 },
+  { id: 8, name: 'Artificial Intelligence', credits: 3 },
+];
+
+export default function App() {
+  const total = courses.reduce((sum, c) => sum + c.credits, 0);
+  const bigCourses = courses.filter(c => c.credits >= 4).length;
+
+  return (
+    <ScrollView style={s.container}>
+      <Text style={s.title}>Course List</Text>
+      <Text style={s.sub}>Total credits: {total} | 4-credit courses: {bigCourses}</Text>
+      {courses.map((c, i) => (
+        <View key={c.id} style={s.card}>
+          <Text style={s.name}>{i + 1}. {c.name}</Text>
+          <Text>Credits: {c.credits}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#eef2ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca' },
+  sub: { marginVertical: 10, color: '#4b5563' },
+  card: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 10, elevation: 2 },
+  name: { fontSize: 16, fontWeight: '600' },
+});
+`},
+{n:6,t:"To create a course attendance application with an interactive button to increment attendance.",k:"attendance button increment course counter",d:[],c:`import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+
+const initial = [
+  { id: 1, name: 'Mobile App Development', count: 0 },
+  { id: 2, name: 'Web Technology', count: 0 },
+  { id: 3, name: 'Data Structures', count: 0 },
+];
+
+export default function App() {
+  const [courses, setCourses] = useState(initial);
+
+  const markPresent = id =>
+    setCourses(courses.map(c => (c.id === id ? { ...c, count: c.count + 1 } : c)));
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Course Attendance</Text>
+      {courses.map(c => (
+        <View key={c.id} style={s.card}>
+          <View>
+            <Text style={s.name}>{c.name}</Text>
+            <Text>Classes attended: {c.count}</Text>
+          </View>
+          <TouchableOpacity style={s.btn} onPress={() => markPresent(c.id)}>
+            <Text style={s.btnText}>+ Present</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#f5f3ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca', marginBottom: 14 },
+  card: { backgroundColor: '#fff', padding: 14, borderRadius: 12, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', elevation: 3 },
+  name: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
+  btn: { backgroundColor: '#4f46e5', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 },
+  btnText: { color: '#fff', fontWeight: 'bold' },
+});
+`},
+{n:7,t:"To implement screen navigation using React Navigation and a Bottom Tab Navigator.",k:"navigation react navigation bottom tab navigator tabs",d:["nav","tabs"],c:`import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+const Tab = createBottomTabNavigator();
+
+const Screen = ({ title }) => (
+  <View style={s.center}>
+    <Text style={s.text}>{title}</Text>
+  </View>
+);
+
+const Home = () => <Screen title="Home Screen" />;
+const Courses = () => <Screen title="Courses Screen" />;
+const Profile = () => <Screen title="Profile Screen" />;
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#4f46e5' }}>
+        <Tab.Screen name="Home" component={Home} />
+        <Tab.Screen name="Courses" component={Courses} />
+        <Tab.Screen name="Profile" component={Profile} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#eef2ff' },
+  text: { fontSize: 24, fontWeight: 'bold', color: '#4338ca' },
+});
+`},
+{n:8,t:"To develop a mobile application with two screens and navigate between them using React Navigation.",k:"navigation stack navigate two screens params",d:["nav","stack"],c:`import React from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Stack = createNativeStackNavigator();
+
+function HomeScreen({ navigation }) {
+  return (
+    <View style={s.center}>
+      <Text style={s.text}>Home Screen</Text>
+      <Button title="Go to Details" onPress={() => navigation.navigate('Details', { name: 'Aarav Sharma' })} />
+    </View>
+  );
+}
+
+function DetailsScreen({ route, navigation }) {
+  return (
+    <View style={s.center}>
+      <Text style={s.text}>Details Screen</Text>
+      <Text style={s.sub}>Hello, {route.params.name}</Text>
+      <Button title="Go Back" onPress={() => navigation.goBack()} />
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f3ff' },
+  text: { fontSize: 24, fontWeight: 'bold', color: '#4338ca', marginBottom: 12 },
+  sub: { fontSize: 18, marginBottom: 16 },
+});
+`},
+{n:9,t:"To fetch data from a public REST API using JavaScript fetch() and display the response in the application.",k:"api fetch rest json useeffect jsonplaceholder",d:[],c:`import React, { useState, useEffect } from 'react';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users/1')
+      .then(response => response.json())
+      .then(data => setUser(data))
+      .catch(error => console.log(error));
+  }, []);
+
+  if (!user) return <ActivityIndicator style={{ flex: 1 }} size="large" color="#4f46e5" />;
+
+  return (
+    <View style={s.container}>
+      <View style={s.card}>
+        <Text style={s.title}>API Response</Text>
+        <Text style={s.row}>Name: {user.name}</Text>
+        <Text style={s.row}>Username: {user.username}</Text>
+        <Text style={s.row}>Email: {user.email}</Text>
+        <Text style={s.row}>Phone: {user.phone}</Text>
+        <Text style={s.row}>City: {user.address.city}</Text>
+        <Text style={s.row}>Company: {user.company.name}</Text>
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#eef2ff' },
+  card: { backgroundColor: '#fff', padding: 20, borderRadius: 14, elevation: 4 },
+  title: { fontSize: 22, fontWeight: 'bold', color: '#4338ca', marginBottom: 10 },
+  row: { fontSize: 16, marginVertical: 3 },
+});
+`},
+{n:10,t:"To retrieve JSON data from an API and display records using FlatList.",k:"flatlist api json users list fetch",d:[],c:`import React, { useState, useEffect } from 'react';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then(res => res.json())
+      .then(setUsers)
+      .catch(err => console.log(err));
+  }, []);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Users</Text>
+      <FlatList
+        data={users}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => (
+          <View style={s.card}>
+            <Text style={s.name}>{item.name}</Text>
+            <Text>{item.email}</Text>
+            <Text>{item.address.city}</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#f5f3ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca', marginBottom: 12 },
+  card: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 10, elevation: 2 },
+  name: { fontSize: 17, fontWeight: 'bold' },
+});
+`},
+{n:11,t:"To implement a fade-in animation using React Native's Animated API.",k:"animation animated fade opacity timing",d:[],c:`import React, { useRef, useEffect } from 'react';
+import { View, Text, Animated, StyleSheet } from 'react-native';
+
+export default function App() {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 2000,
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
+  return (
+    <View style={s.container}>
+      <Animated.View style={[s.box, { opacity: fadeAnim }]}>
+        <Text style={s.text}>Fade In Animation</Text>
+      </Animated.View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#eef2ff' },
+  box: { backgroundColor: '#4f46e5', padding: 30, borderRadius: 16 },
+  text: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
+});
+`},
+{n:12,t:"To create an animated user interface with a button that triggers or replays an animation.",k:"animation animated button replay scale translate parallel",d:[],c:`import React, { useRef } from 'react';
+import { View, Text, Button, Animated, StyleSheet } from 'react-native';
+
+export default function App() {
+  const fade = useRef(new Animated.Value(0)).current;
+  const slide = useRef(new Animated.Value(-100)).current;
+
+  const play = () => {
+    fade.setValue(0);
+    slide.setValue(-100);
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 1000, useNativeDriver: true }),
+      Animated.spring(slide, { toValue: 0, useNativeDriver: true }),
+    ]).start();
+  };
+
+  return (
+    <View style={s.container}>
+      <Animated.View style={[s.box, { opacity: fade, transform: [{ translateY: slide }] }]}>
+        <Text style={s.text}>Hello Animation!</Text>
+      </Animated.View>
+      <Button title="Play / Replay Animation" onPress={play} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f3ff' },
+  box: { backgroundColor: '#7c3aed', padding: 30, borderRadius: 16, marginBottom: 30 },
+  text: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
+});
+`},
+{n:13,t:"To fetch posts from a public REST API and display their titles in a FlatList.",k:"flatlist posts titles api fetch async await",d:[],c:`import React, { useState, useEffect } from 'react';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    const loadPosts = async () => {
+      try {
+        const res = await fetch('https://jsonplaceholder.typicode.com/posts');
+        setPosts(await res.json());
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    loadPosts();
+  }, []);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Posts</Text>
+      <FlatList
+        data={posts}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => (
+          <View style={s.card}>
+            <Text style={s.postTitle}>{item.id}. {item.title}</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#eef2ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca', marginBottom: 12 },
+  card: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 8, elevation: 2 },
+  postTitle: { fontSize: 15 },
+});
+`},
+{n:14,t:"To fetch API data and implement loading and error handling while displaying the results.",k:"loading error handling activityindicator try catch api retry",d:[],c:`import React, { useState, useEffect } from 'react';
+import { View, Text, FlatList, ActivityIndicator, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const loadData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=15');
+      if (!res.ok) throw new Error('Server error: ' + res.status);
+      setData(await res.json());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  if (loading) {
+    return (
+      <View style={s.center}>
+        <ActivityIndicator size="large" color="#4f46e5" />
+        <Text style={s.msg}>Loading...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={s.center}>
+        <Text style={s.error}>Error: {error}</Text>
+        <Button title="Retry" onPress={loadData} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={s.container}>
+      <FlatList
+        data={data}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => (
+          <View style={s.card}>
+            <Text style={s.cardTitle}>{item.title}</Text>
+            <Text>{item.body}</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, padding: 20, paddingTop: 60, backgroundColor: '#f5f3ff' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  msg: { marginTop: 10 },
+  error: { color: '#dc2626', fontSize: 18, marginBottom: 12 },
+  card: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 10, elevation: 2 },
+  cardTitle: { fontWeight: 'bold', marginBottom: 4 },
+});
+`},
+{n:15,t:"To store user preferences locally using AsyncStorage.",k:"asyncstorage storage save preferences setitem switch local",d:["store"],c:`import React, { useState } from 'react';
+import { View, Text, TextInput, Switch, Button, Alert, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export default function App() {
+  const [name, setName] = useState('');
+  const [darkMode, setDarkMode] = useState(false);
+
+  const savePreferences = async () => {
+    try {
+      await AsyncStorage.setItem('preferences', JSON.stringify({ name, darkMode }));
+      Alert.alert('Saved', 'Preferences stored successfully!');
+    } catch (e) {
+      Alert.alert('Error', 'Could not save preferences');
+    }
+  };
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>User Preferences</Text>
+      <TextInput style={s.input} placeholder="Your name" value={name} onChangeText={setName} />
+      <View style={s.row}>
+        <Text style={s.label}>Dark Mode</Text>
+        <Switch value={darkMode} onValueChange={setDarkMode} />
+      </View>
+      <Button title="Save Preferences" onPress={savePreferences} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#eef2ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca', marginBottom: 16 },
+  input: { borderWidth: 1, borderColor: '#a5b4fc', backgroundColor: '#fff', borderRadius: 8, padding: 12, marginBottom: 16 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  label: { fontSize: 18 },
+});
+`},
+{n:16,t:"To retrieve previously stored user data from AsyncStorage and display it in the application.",k:"asyncstorage retrieve getitem display stored data useeffect",d:["store"],c:`import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export default function App() {
+  const [input, setInput] = useState('');
+  const [storedName, setStoredName] = useState(null);
+
+  // Retrieve stored data when the app starts
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const value = await AsyncStorage.getItem('username');
+        if (value !== null) setStoredName(value);
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    load();
+  }, []);
+
+  const save = async () => {
+    await AsyncStorage.setItem('username', input);
+    setStoredName(input);
+    setInput('');
+  };
+
+  const clear = async () => {
+    await AsyncStorage.removeItem('username');
+    setStoredName(null);
+  };
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Stored User Data</Text>
+      <Text style={s.stored}>{storedName ? 'Welcome back, ' + storedName + '!' : 'No data stored yet'}</Text>
+      <TextInput style={s.input} placeholder="Enter name to store" value={input} onChangeText={setInput} />
+      <View style={s.row}>
+        <Button title="Save" onPress={save} />
+        <Button title="Clear" color="#dc2626" onPress={clear} />
+      </View>
+      <Text style={s.hint}>Reload the app to see the saved name retrieved.</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#f5f3ff' },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#4338ca' },
+  stored: { fontSize: 20, marginVertical: 20 },
+  input: { borderWidth: 1, borderColor: '#a5b4fc', backgroundColor: '#fff', borderRadius: 8, padding: 12, marginBottom: 12 },
+  row: { flexDirection: 'row', gap: 10 },
+  hint: { marginTop: 20, color: '#6b7280' },
+});
+`},
+{n:17,t:"To access the device camera by requesting the appropriate permission using Expo Camera.",k:"camera permission expo camera cameraview usecamerapermissions",d:["cam"],c:`import React from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+
+export default function App() {
+  const [permission, requestPermission] = useCameraPermissions();
+
+  if (!permission) return <View />;
+
+  if (!permission.granted) {
+    return (
+      <View style={s.center}>
+        <Text style={s.text}>We need your permission to use the camera</Text>
+        <Button title="Grant Permission" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={s.container}>
+      <CameraView style={s.camera} facing="back" />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1 },
+  camera: { flex: 1 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  text: { fontSize: 18, textAlign: 'center', marginBottom: 16 },
+});
+`},
+{n:18,t:"To capture a photograph using the device camera and display the captured image in the application.",k:"camera capture photo takepictureasync image expo camera",d:["cam"],c:`import React, { useRef, useState } from 'react';
+import { View, Text, Button, Image, StyleSheet } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+
+export default function App() {
+  const cameraRef = useRef(null);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [photo, setPhoto] = useState(null);
+
+  if (!permission) return <View />;
+
+  if (!permission.granted) {
+    return (
+      <View style={s.center}>
+        <Text style={s.text}>Camera permission is required</Text>
+        <Button title="Grant Permission" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  const takePhoto = async () => {
+    if (cameraRef.current) {
+      const result = await cameraRef.current.takePictureAsync();
+      setPhoto(result.uri);
+    }
+  };
+
+  if (photo) {
+    return (
+      <View style={s.center}>
+        <Image source={{ uri: photo }} style={s.preview} />
+        <Button title="Retake" onPress={() => setPhoto(null)} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={s.container}>
+      <CameraView style={s.camera} facing="back" ref={cameraRef} />
+      <View style={s.bar}>
+        <Button title="Capture Photo" onPress={takePhoto} />
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1 },
+  camera: { flex: 1 },
+  bar: { padding: 20, backgroundColor: '#000' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  text: { fontSize: 18, marginBottom: 16 },
+  preview: { width: 300, height: 400, borderRadius: 12, marginBottom: 16 },
+});
+`}
+];
+const pad=n=>String(n).padStart(2,'0');
+const folder=p=>'Question-'+pad(p.n);
+function pkgJson(p){const dep={expo:"~52.0.0",react:"18.3.1","react-native":"0.76.9"};p.d.forEach(k=>Object.assign(dep,DEPS[k]));return JSON.stringify({name:'mad-question-'+pad(p.n),version:'1.0.0',main:'node_modules/expo/AppEntry.js',scripts:{start:'expo start',android:'expo start --android',ios:'expo start --ios'},dependencies:dep,devDependencies:{"@babel/core":"^7.25.0"},private:true},null,2)+'\n';}
+function appJson(p){const e={name:'MAD Question '+pad(p.n),slug:'mad-question-'+pad(p.n),version:'1.0.0',orientation:'portrait'};if(p.d.includes('cam'))e.plugins=[['expo-camera',{cameraPermission:'Allow this app to access your camera.'}]];return JSON.stringify({expo:e},null,2)+'\n';}
+function readme(p){return 'MAD PRACTICAL - QUESTION '+p.n+'\n'+'='.repeat(40)+'\n\n'+p.t+'\n\nIMPORTANT: The source code is provided as App-Code.txt to make it easier to inspect safely on Windows. Create an Expo project, open its App.js file, copy all content from App-Code.txt, and paste it into App.js. Do not run the TXT file directly.\n\nREQUIREMENTS\n- Node.js 18 or newer (https://nodejs.org)\n- Expo Go app on your phone (Android / iOS), or an Android emulator\n'+(p.d.length?'- Extra libraries (installed automatically by npm install): '+p.d.flatMap(k=>Object.keys(DEPS[k])).join(', ')+'\n':'')+'\nHOW TO RUN\n1. Open a terminal in this folder.\n2. Run: npm install\n3. Run: npx expo start\n4. Scan the QR code with Expo Go (phone and PC must be on the same Wi-Fi), or press "a" for the Android emulator.\n'+(p.d.includes('cam')?'\nNOTE: The camera needs a real device - use Expo Go on your phone.\n':'')+(p.n>=9&&p.n<=14?'\nNOTE: This practical needs an internet connection (public REST API).\n':'');}
+function files(p){const f=folder(p)+'/';return [[f+'App-Code.txt',p.c],[f+'package.json',pkgJson(p)],[f+'app.json',appJson(p)],[f+'README.txt',readme(p)]];}
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
+// Builds a real ZIP (stored, no compression). entries: [[path, text], ...] -> Uint8Array
+function makeZip(entries){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+for(const[path,text]of entries){const nm=enc.encode(path),data=enc.encode(text),crc=crc32(data);
+const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,time,true);lh.setUint16(12,date,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);
+parts.push(new Uint8Array(lh.buffer),nm,data);
+const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,time,true);ch.setUint16(14,date,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+data.length}
+const cdSize=cd.reduce((s,a)=>s+a.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/zip'})}
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let done={};try{done=JSON.parse(localStorage.getItem('madDone')||'{}')}catch(e){}
+try{if(localStorage.getItem('madTheme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
+let cur=null,tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+function copy(text,msg){const ok=()=>toast(msg||'✓ Code copied to clipboard!');
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(ok,()=>fb());else fb();
+function fb(){const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Copy failed - select the code manually')}a.remove()}}
+function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const zipOne=p=>{save(folder(p)+'.zip',makeZip(files(p)));toast('✓ '+folder(p)+'.zip downloaded')};
+function hl(src){return esc(src).replace(/('[^'\n]*'|"[^"\n]*")|(\/\/.*)|\b(import|from|export|default|const|let|function|return|async|await|try|catch|finally|if|else|new|true|false|null|throw)\b|(&lt;\/?[A-Za-z][\w.]*)|\b(\d+)\b/g,(m,s,c,k,t,n)=>s?'<span class="s">'+m+'</span>':c?'<span class="c">'+m+'</span>':k?'<span class="k">'+m+'</span>':t?'<span class="t">'+m+'</span>':'<span class="n">'+m+'</span>')}
+function match(p,q){q=q.trim().toLowerCase().replace(/^(question|q|practical)\s*/,'');if(!q)return true;if(/^\d+$/.test(q))return p.n===+q;return(p.t+' '+p.k+' question '+p.n).toLowerCase().includes(q)}
+function render(){const q=$('#q').value,r=P.filter(p=>match(p,q));$('#shown').textContent=r.length;
+const re=q.trim()&&!/^\d+$/.test(q.trim())?new RegExp('('+q.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'):null;
+$('#list').innerHTML='<div class="row h"><div>Question</div><div>Copy Code</div><div>Download ZIP</div><div>More</div></div>'+(r.length?r.map(p=>'<div class="row'+(done[p.n]?' ok':'')+'"><div class="q"><input type="checkbox" data-d="'+p.n+'" title="Mark complete"'+(done[p.n]?' checked':'')+'><div><b>Question '+p.n+'</b><span>'+(re?esc(p.t).replace(re,'<mark>$1</mark>'):esc(p.t))+'</span></div></div><button class="btn" data-c="'+p.n+'">Copy</button><button class="btn" data-z="'+p.n+'">Download</button><button class="btn p" data-v="'+p.n+'">View Code</button></div>').join(''):'<div class="empty">No practicals match “'+esc(q)+'”.</div>');stats()}
+function stats(){const n=Object.values(done).filter(Boolean).length;$('#dn').textContent=n;$('#prog').style.width=n/18*100+'%'}
+const get=n=>P.find(p=>p.n==n);
+function open(p){cur=p;$('#mt').textContent='Question '+p.n;$('#ms').textContent=p.t;$('#fname').textContent=folder(p)+'/App-Code.txt (paste into your Expo App.js)';$('#code').innerHTML=hl(p.c);
+$('#req').innerHTML='<li>Node.js 18+</li><li>Expo Go app (phone) or emulator</li>'+(p.d.length?'<li>'+p.d.flatMap(k=>Object.keys(DEPS[k])).join(', ')+'</li>':'')+(p.n>=9&&p.n<=14?'<li>Internet connection</li>':'')+(p.d.includes('cam')?'<li>Real device (camera)</li>':'');
+$('#run').innerHTML='<li>Create an Expo project with <code>npx create-expo-app@latest MyApp</code></li><li>Open the project\'s <code>App.js</code></li><li>Copy all code from <code>App-Code.txt</code> and paste into <code>App.js</code></li><li>Run <code>npx expo start</code></li><li>Scan QR with Expo Go or press <code>a</code> for emulator</li>';$('#m').classList.add('on')}
+$('#list').onclick=e=>{const b=e.target;const n=b.dataset.c||b.dataset.z||b.dataset.v;if(!n)return;const p=get(n);if(b.dataset.c)copy(p.c);else if(b.dataset.z)zipOne(p);else open(p)};
+$('#list').onchange=e=>{const n=e.target.dataset.d;if(!n)return;done[n]=e.target.checked;try{localStorage.setItem('madDone',JSON.stringify(done))}catch(x){}e.target.closest('.row').classList.toggle('ok',e.target.checked);stats()};
+$('#q').oninput=render;$('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#m').classList.remove('on');if(e.key==='/'&&document.activeElement!==$('#q')){e.preventDefault();$('#q').focus()}});
+$('#mx').onclick=()=>$('#m').classList.remove('on');$('#m').onclick=e=>{if(e.target.id==='m')$('#m').classList.remove('on')};
+$('#mcopy').onclick=()=>copy(cur.c);$('#mcopyall').onclick=()=>copy(files(cur).map(f=>'// ===== '+f[0]+' =====\n'+f[1]).join('\n'),'✓ All files copied!');
+$('#mdl').onclick=()=>{save('App-Code.txt',new Blob([cur.c],{type:'text/plain;charset=utf-8'}));toast('✓ App-Code.txt downloaded')};
+$('#mfile').onclick=()=>{save('package.json',new Blob([pkgJson(cur)],{type:'application/json'}));toast('✓ package.json downloaded')};
+$('#mzip').onclick=()=>zipOne(cur);
+$('#all').onclick=()=>{save('MAD-All-Practicals.zip',makeZip(P.flatMap(files)));toast('✓ All 18 practicals downloaded')};
+function th(){const d=document.documentElement.dataset.theme==='dark';$('#theme').textContent=d?'☀ Light mode':'🌙 Dark mode'}
+$('#theme').onclick=()=>{const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;try{localStorage.setItem('madTheme',d)}catch(e){}th()};
+addEventListener('scroll',()=>{$('#up').style.display=scrollY>300?'block':'none'});$('#up').onclick=()=>scrollTo({top:0});
+th();render();
+</script></body></html>
