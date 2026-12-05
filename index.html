@@ -58,13 +58,13 @@ footer{text-align:center;color:var(--mu);padding:24px;font-size:13px}
 </div>
 <div class="panel" id="list"></div>
 </main>
-<footer>Built for MAD practical exams · Expo SDK 52 · All downloads are generated in your browser</footer>
+<footer>Built for MAD practical exams · Expo SDK 52 · ZIP downloads include App.js and Expo configuration files</footer>
 <button class="btn p" id="up" title="Back to top">↑</button>
 <div class="modal" id="m"><div class="box">
 <div class="mh"><div><h2 id="mt"></h2><small id="ms"></small></div><button class="btn" id="mx">✕</button></div>
 <div class="mb">
 <div class="info"><div><b>Requirements</b><ul id="req"></ul></div><div><b>How to run</b><ol id="run"></ol></div></div>
-<div class="fn"><span id="fname"></span><span><button class="btn" id="mcopy">Copy Code</button> <button class="btn" id="mdl">Download Code (.txt)</button></span></div>
+<div class="fn"><span id="fname"></span><span><button class="btn" id="mcopy">Copy App.js</button> <button class="btn" id="mdl">Download App.js</button></span></div>
 <pre><code id="code"></code></pre>
 </div>
 <div class="mf"><button class="btn p" id="mzip">⬇ Download ZIP</button><button class="btn" id="mfile">Download package.json</button><button class="btn" id="mcopyall">Copy all code</button></div>
@@ -770,10 +770,10 @@ const s = StyleSheet.create({
 ];
 const pad=n=>String(n).padStart(2,'0');
 const folder=p=>'Question-'+pad(p.n);
-function pkgJson(p){const dep={expo:"~52.0.0",react:"18.3.1","react-native":"0.76.9"};p.d.forEach(k=>Object.assign(dep,DEPS[k]));return JSON.stringify({name:'mad-question-'+pad(p.n),version:'1.0.0',main:'node_modules/expo/AppEntry.js',scripts:{start:'expo start',android:'expo start --android',ios:'expo start --ios'},dependencies:dep,devDependencies:{"@babel/core":"^7.25.0"},private:true},null,2)+'\n';}
+function pkgJson(p){const dep={expo:"~52.0.0",react:"18.3.1","react-native":"0.76.9","expo-asset":"~11.0.5"};p.d.forEach(k=>Object.assign(dep,DEPS[k]));return JSON.stringify({name:'mad-question-'+pad(p.n),version:'1.0.0',main:'node_modules/expo/AppEntry.js',scripts:{start:'expo start',android:'expo start --android',ios:'expo start --ios'},dependencies:dep,devDependencies:{"@babel/core":"^7.25.0"},private:true},null,2)+'\n';}
 function appJson(p){const e={name:'MAD Question '+pad(p.n),slug:'mad-question-'+pad(p.n),version:'1.0.0',orientation:'portrait'};if(p.d.includes('cam'))e.plugins=[['expo-camera',{cameraPermission:'Allow this app to access your camera.'}]];return JSON.stringify({expo:e},null,2)+'\n';}
-function readme(p){return 'MAD PRACTICAL - QUESTION '+p.n+'\n'+'='.repeat(40)+'\n\n'+p.t+'\n\nIMPORTANT: The source code is provided as App-Code.txt to make it easier to inspect safely on Windows. Create an Expo project, open its App.js file, copy all content from App-Code.txt, and paste it into App.js. Do not run the TXT file directly.\n\nREQUIREMENTS\n- Node.js 18 or newer (https://nodejs.org)\n- Expo Go app on your phone (Android / iOS), or an Android emulator\n'+(p.d.length?'- Extra libraries (installed automatically by npm install): '+p.d.flatMap(k=>Object.keys(DEPS[k])).join(', ')+'\n':'')+'\nHOW TO RUN\n1. Open a terminal in this folder.\n2. Run: npm install\n3. Run: npx expo start\n4. Scan the QR code with Expo Go (phone and PC must be on the same Wi-Fi), or press "a" for the Android emulator.\n'+(p.d.includes('cam')?'\nNOTE: The camera needs a real device - use Expo Go on your phone.\n':'')+(p.n>=9&&p.n<=14?'\nNOTE: This practical needs an internet connection (public REST API).\n':'');}
-function files(p){const f=folder(p)+'/';return [[f+'App-Code.txt',p.c],[f+'package.json',pkgJson(p)],[f+'app.json',appJson(p)],[f+'README.txt',readme(p)]];}
+function readme(p){return 'MAD PRACTICAL - QUESTION '+p.n+'\n'+'='.repeat(40)+'\n\n'+p.t+'\n\nSOURCE FILE: App.js (JavaScript). Open this file directly in VS Code.\n\nREQUIREMENTS\n- Node.js 18 or newer (https://nodejs.org)\n- Expo Go app on your phone (Android / iOS), or an Android emulator\n'+(p.d.length?'- Extra libraries (installed automatically by npm install): '+p.d.flatMap(k=>Object.keys(DEPS[k])).join(', ')+'\n':'')+'\nHOW TO RUN\n1. Open a terminal in this folder.\n2. Run: npm install\n3. Run: npx expo start\n4. Scan the QR code with Expo Go (phone and PC must be on the same Wi-Fi), or press "a" for the Android emulator.\n'+(p.d.includes('cam')?'\nNOTE: The camera needs a real device - use Expo Go on your phone.\n':'')+(p.n>=9&&p.n<=14?'\nNOTE: This practical needs an internet connection (public REST API).\n':'');}
+function files(p){const f=folder(p)+'/';return [[f+'App.js',p.c],[f+'package.json',pkgJson(p)],[f+'app.json',appJson(p)],[f+'README.txt',readme(p)]];}
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
 // Builds a real ZIP (stored, no compression). entries: [[path, text], ...] -> Uint8Array
@@ -803,16 +803,16 @@ const re=q.trim()&&!/^\d+$/.test(q.trim())?new RegExp('('+q.trim().replace(/[.*+
 $('#list').innerHTML='<div class="row h"><div>Question</div><div>Copy Code</div><div>Download ZIP</div><div>More</div></div>'+(r.length?r.map(p=>'<div class="row'+(done[p.n]?' ok':'')+'"><div class="q"><input type="checkbox" data-d="'+p.n+'" title="Mark complete"'+(done[p.n]?' checked':'')+'><div><b>Question '+p.n+'</b><span>'+(re?esc(p.t).replace(re,'<mark>$1</mark>'):esc(p.t))+'</span></div></div><button class="btn" data-c="'+p.n+'">Copy</button><button class="btn" data-z="'+p.n+'">Download</button><button class="btn p" data-v="'+p.n+'">View Code</button></div>').join(''):'<div class="empty">No practicals match “'+esc(q)+'”.</div>');stats()}
 function stats(){const n=Object.values(done).filter(Boolean).length;$('#dn').textContent=n;$('#prog').style.width=n/18*100+'%'}
 const get=n=>P.find(p=>p.n==n);
-function open(p){cur=p;$('#mt').textContent='Question '+p.n;$('#ms').textContent=p.t;$('#fname').textContent=folder(p)+'/App-Code.txt (paste into your Expo App.js)';$('#code').innerHTML=hl(p.c);
+function open(p){cur=p;$('#mt').textContent='Question '+p.n;$('#ms').textContent=p.t;$('#fname').textContent=folder(p)+'/App.js';$('#code').innerHTML=hl(p.c);
 $('#req').innerHTML='<li>Node.js 18+</li><li>Expo Go app (phone) or emulator</li>'+(p.d.length?'<li>'+p.d.flatMap(k=>Object.keys(DEPS[k])).join(', ')+'</li>':'')+(p.n>=9&&p.n<=14?'<li>Internet connection</li>':'')+(p.d.includes('cam')?'<li>Real device (camera)</li>':'');
-$('#run').innerHTML='<li>Create an Expo project with <code>npx create-expo-app@latest MyApp</code></li><li>Open the project\'s <code>App.js</code></li><li>Copy all code from <code>App-Code.txt</code> and paste into <code>App.js</code></li><li>Run <code>npx expo start</code></li><li>Scan QR with Expo Go or press <code>a</code> for emulator</li>';$('#m').classList.add('on')}
+$('#run').innerHTML='<li>Extract this ZIP file.</li><li>Open the extracted folder in VS Code.</li><li>Open the terminal in this folder.</li><li>Run <code>npm install</code>.</li><li>Run <code>npx expo start</code>.</li><li>Scan the QR code with Expo Go, or press <code>a</code> when an Android emulator is running.</li>';$('#m').classList.add('on')}
 $('#list').onclick=e=>{const b=e.target;const n=b.dataset.c||b.dataset.z||b.dataset.v;if(!n)return;const p=get(n);if(b.dataset.c)copy(p.c);else if(b.dataset.z)zipOne(p);else open(p)};
 $('#list').onchange=e=>{const n=e.target.dataset.d;if(!n)return;done[n]=e.target.checked;try{localStorage.setItem('madDone',JSON.stringify(done))}catch(x){}e.target.closest('.row').classList.toggle('ok',e.target.checked);stats()};
 $('#q').oninput=render;$('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#m').classList.remove('on');if(e.key==='/'&&document.activeElement!==$('#q')){e.preventDefault();$('#q').focus()}});
 $('#mx').onclick=()=>$('#m').classList.remove('on');$('#m').onclick=e=>{if(e.target.id==='m')$('#m').classList.remove('on')};
 $('#mcopy').onclick=()=>copy(cur.c);$('#mcopyall').onclick=()=>copy(files(cur).map(f=>'// ===== '+f[0]+' =====\n'+f[1]).join('\n'),'✓ All files copied!');
-$('#mdl').onclick=()=>{save('App-Code.txt',new Blob([cur.c],{type:'text/plain;charset=utf-8'}));toast('✓ App-Code.txt downloaded')};
+$('#mdl').onclick=()=>{save('App.js',new Blob([cur.c],{type:'text/javascript;charset=utf-8'}));toast('✓ App.js downloaded')};
 $('#mfile').onclick=()=>{save('package.json',new Blob([pkgJson(cur)],{type:'application/json'}));toast('✓ package.json downloaded')};
 $('#mzip').onclick=()=>zipOne(cur);
 $('#all').onclick=()=>{save('MAD-All-Practicals.zip',makeZip(P.flatMap(files)));toast('✓ All 18 practicals downloaded')};
